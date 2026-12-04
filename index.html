@@ -122,7 +122,8 @@ input,select{width:100%;padding:11px;border-radius:14px;border:1.5px solid var(-
 #authCard input{background:#1d1926;color:#f1eaf7;border-color:#51465e}#authCard input::placeholder{color:#a89fb8}
 #authMsg{font-size:13px;min-height:20px;color:#f08aa5;margin:8px 0}
 #authGate[hidden]{display:none!important}
-</style></head><body>
+</style><meta name="application-name" content="Crusty Crush">
+</head><body>
 <div id="authGate">
  <div id="authCard">
   <img src="icons/crusty-crush-logo.png" alt="Crusty Crush logo">
@@ -183,9 +184,23 @@ window.addEventListener('DOMContentLoaded', () => {
   const savedX = localStorage.getItem('fabX');
   const savedY = localStorage.getItem('fabY');
   
-  if (savedX !== null && savedY !== null) {
-    fab.style.left = savedX + 'px';
-    fab.style.top = savedY + 'px';
+  const isPhoneDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+  if (isPhoneDevice) {
+    // Ignore old desktop drag coordinates on phones, including Chrome Desktop site.
+    fab.style.left = 'auto';
+    fab.style.top = 'auto';
+    fab.style.right = '20px';
+    fab.style.bottom = 'calc(24px + env(safe-area-inset-bottom, 0px))';
+    localStorage.removeItem('fabX');
+    localStorage.removeItem('fabY');
+  } else if (savedX !== null && savedY !== null) {
+    const maxX = Math.max(0, window.innerWidth - fab.offsetWidth);
+    const maxY = Math.max(0, window.innerHeight - fab.offsetHeight);
+    const safeX = Math.max(0, Math.min(parseFloat(savedX) || 0, maxX));
+    const safeY = Math.max(0, Math.min(parseFloat(savedY) || 0, maxY));
+    fab.style.left = safeX + 'px';
+    fab.style.top = safeY + 'px';
     fab.style.bottom = 'auto';
     fab.style.right = 'auto';
   }
