@@ -1,4 +1,4 @@
-const CACHE_NAME = 'crusty-crush-shell-v2';
+const CACHE_NAME = 'crusty-crush-shell-v3';
 const APP_SHELL = [
   './',
   './index.html',
