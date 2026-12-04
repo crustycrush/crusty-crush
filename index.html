@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#fff1f7">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Crusty Crush">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>🥟 Crusty Crush Homemade Desserts</title>
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Nunito:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{--bg:#fff8fc;--card:#fff;--ink:#4a3f55;--mut:#8b8296;--line:#f5e9f2;--ac:#c9a8f0;--acink:#2f2450;--pink:#ffd1e3;--mint:#c8efdf;--peach:#ffe0c7;--lav:#e4d4fb;--sky:#d0e4fb;--bt:#fff1c1;--red:#e57494;--grn:#3fae8c;--maroon:#6b2a35;--shadow:0 6px 20px rgba(180,150,200,.10);--shadow-sm:0 3px 10px rgba(180,150,200,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1926;--card:#2a2436;--ink:#f1eaf7;--mut:#a89fb8;--line:#3a3347;--ac:#9b85dc;--acink:#fff;--pink:#4a2f3d;--mint:#27443c;--peach:#4a3a30;--lav:#3a3357;--sky:#2c3d4f;--bt:#4a4228;--red:#f08aa5;--grn:#6fcfae;--maroon:#f08aa5;--shadow:0 6px 20px rgba(0,0,0,.3);--shadow-sm:0 3px 10px rgba(0,0,0,.25)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito",system-ui,sans-serif;max-width:560px;margin:auto}
+header{position:sticky;top:0;z-index:5;display:flex;gap:8px;align-items:center;padding:12px 14px;background:var(--bg);border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#f9b9d2,#fbd9a8,#b9e7d3,#bcd5f7,#cdb9f3) 1}
+.ib{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:8px 12px;font:inherit;cursor:pointer;transition:all .2s;box-shadow:var(--shadow-sm)}
+.ib:active{transform:scale(.94)}
+h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:"Quicksand",sans-serif;font-weight:700}
+main{padding:14px;padding-bottom:40px}
+.hero{border-radius:24px;padding:18px;margin-bottom:12px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-20px;top:-20px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.25)}
+.hero h2{margin:0 0 4px;font-size:22px;font-family:"Quicksand",sans-serif;font-weight:700;position:relative}
+.hero p{margin:0;color:var(--mut);position:relative;font-style:italic}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.stat{border-radius:20px;padding:14px;box-shadow:var(--shadow-sm);transition:transform .2s}
+.stat small{color:var(--ink);opacity:.7;display:block;font-size:12px;font-weight:600}
+.stat b{font-size:22px;font-family:"Quicksand",sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;box-shadow:var(--shadow-sm);transition:all .2s}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mut{color:var(--mut);font-size:14px}.red{color:var(--red);font-weight:700}.grn{color:var(--grn);font-weight:700}
+.chip{display:inline-block;border-radius:99px;padding:4px 11px;font-size:12px;font-weight:700;margin:6px 4px 0 0}
+.btn{border:0;border-radius:16px;padding:11px 16px;background:linear-gradient(135deg,var(--ac),#dcc2f7);color:var(--acink);font:inherit;font-weight:700;cursor:pointer;transition:transform .15s;font-family:"Quicksand",sans-serif}
+.btn:active{transform:scale(.95)}
+.btn.g{background:linear-gradient(135deg,var(--mint),#a8e8cf);color:var(--ink)}
+.btn.del{background:var(--pink);color:var(--red);box-shadow:none;border:1px solid var(--red)}
+h3{font-size:15px;margin:18px 4px 10px;font-family:"Quicksand",sans-serif;font-weight:700}
+input,select{width:100%;padding:11px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;margin-bottom:8px}
+#dr{position:fixed;inset:0;z-index:20;display:none;background:rgba(60,40,80,.35);backdrop-filter:blur(4px)}#dr.o{display:block}
+#dr nav{width:78%;max-width:300px;height:100%;background:var(--card);padding:16px 12px;overflow:auto;animation:slideIn .25s ease}
+@keyframes slideIn{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+#dr .logo{border-radius:20px;padding:20px 16px;text-align:center;margin-bottom:12px;background:linear-gradient(135deg,var(--pink),var(--lav),var(--sky));display:flex;flex-direction:column;align-items:center;justify-content:center}
+#dr .logo img{width:112px;height:112px;border-radius:18px;object-fit:contain;background:#fff8f2;border:2px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,0.1);margin-bottom:10px;padding:3px}
+#dr .logo b{font-size:18px;display:block;font-family:"Quicksand",sans-serif;color:var(--ink)}
+.nav{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:var(--ink);font:inherit;padding:10px;border-radius:14px;text-align:left;cursor:pointer;margin-bottom:2px;font-weight:600}
+.nav.on{background:linear-gradient(135deg,var(--ac),#d9c2f5);color:var(--acink);font-weight:700}
+.nav i{font-style:normal;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;background:var(--lav);font-size:17px}
+.bd{margin-left:auto;background:var(--red);color:#fff;border-radius:99px;font-size:11px;padding:2px 8px;font-weight:700}
+#sh{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;max-width:560px;margin:auto;background:var(--card);border-radius:26px 26px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 40px rgba(80,50,110,.25);max-height:90%;overflow:auto;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(30px)}to{transform:translateY(0)}}
+#sh.o{display:block}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.seg button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px;font:inherit;cursor:pointer;font-weight:600}
+.seg .on{background:linear-gradient(135deg,var(--ac),#d9c2f5);color:var(--acink);font-weight:700;border-color:transparent}
+
+/* RESIT */
+#receipt-area { background: #fffdfb; color: #4a3f55; padding: 24px 20px; border-radius: 16px; font-family: 'Nunito', sans-serif; width: 100%; margin: 0 auto; position: relative; }
+.rcpt-header { text-align: center; margin-bottom: 16px; }
+.rcpt-header h2 { margin: 8px 0 2px; font-family: 'Playfair Display', serif; font-size: 18px; color: #6b2a35; letter-spacing: 0.5px; }
+.rcpt-header p { margin: 2px 0; font-size: 11px; color: #8b8296; }
+.rcpt-header .logo-circle { width: 104px; height: 104px; margin: 0 auto 8px; border-radius: 16px; background: #fff8f2; display: flex; align-items: center; justify-content: center; border: 1px solid #f1d8d0; padding: 2px; }
+.rcpt-header .logo-circle img { width: 100%; height: 100%; border-radius: 12px; object-fit: contain; }
+.rcpt-divider { border-top: 2px solid #4a3f55; margin: 12px 0; }
+.rcpt-meta { display: flex; flex-direction: column; align-items: flex-start; margin-bottom: 16px; gap: 4px; }
+.rcpt-title { font-family: 'Playfair Display', serif; font-size: 28px; color: #6b2a35; margin: 0; line-height: 1; }
+.rcpt-meta-right { text-align: left; font-size: 12px; color: #8b8296; }
+.rcpt-meta-right b { font-size: 14px; color: #4a3f55; }
+.rcpt-info-grid { display: flex; gap: 8px; margin-bottom: 16px; }
+.rcpt-info-box { flex: 1; background: #f9f5f8; border: 1px solid #efe6f1; border-radius: 10px; padding: 10px; font-size: 12px; }
+.rcpt-info-box small { display: block; font-weight: 700; color: #8b8296; margin-bottom: 4px; text-transform: uppercase; font-size: 9px; letter-spacing: 0.5px;}
+.rcpt-info-box b { display: block; font-size: 13px; color: #4a3f55; margin-bottom: 2px;}
+.rcpt-table { width: 100%; border-collapse: collapse; margin-bottom: 16px; font-size: 12px; }
+.rcpt-table th { background: #6b2a35; color: #fff; padding: 8px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px;}
+.rcpt-table th:first-child { border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
+.rcpt-table th:last-child { border-top-right-radius: 6px; border-bottom-right-radius: 6px; text-align: right;}
+.rcpt-table td { padding: 10px 8px; border-bottom: 1px solid #efe6f1; vertical-align: top; }
+.rcpt-table td:last-child { text-align: right; font-weight: 700; }
+.rcpt-totals { width: 65%; margin-left: auto; font-size: 12px; margin-bottom: 30px; }
+.rcpt-totals .row { display: flex; justify-content: space-between; padding: 4px 0; }
+.rcpt-totals .row.total { border-top: 1px solid #efe6f1; border-bottom: 1px solid #efe6f1; font-weight: 700; font-size: 14px; margin: 2px 0; padding: 8px 0; }
+.rcpt-totals .row.paid { color: #3fae8c; font-weight: 700; }
+.rcpt-totals .row.balance { background: #6b2a35; color: #fff; padding: 8px; border-radius: 6px; font-weight: 700; margin-top: 8px; }
+.rcpt-stamp { position: absolute; bottom: 110px; right: 30px; border: 3px solid #3fae8c; color: #3fae8c; font-family: 'Quicksand', sans-serif; font-weight: 700; font-size: 18px; padding: 4px 14px; border-radius: 6px; transform: rotate(-15deg); opacity: 0.6; letter-spacing: 1px; pointer-events: none; }
+.rcpt-footer { text-align: center; font-size: 11px; color: #8b8296; margin-top: 40px; }
+.rcpt-footer .tagline { font-style: italic; font-family: 'Playfair Display', serif; font-size: 13px; color: #6b2a35; margin-bottom: 4px; }
+</style></head><body>
+<header><button class="ib" onclick="dr.classList.add('o')">☰</button><h1 id="ttl"></h1></header>
+<main id="m"></main>
+<div id="dr" onclick="if(event.target==dr)dr.classList.remove('o')"><nav id="nv"></nav></div>
+<div id="sh"></div>
+<div id="rmodal" style="position:fixed;inset:0;z-index:50;display:none;background:rgba(40,30,50,0.85);backdrop-filter:blur(5px);overflow:auto;padding:20px 10px">
+  <div style="max-width:400px;margin:auto;position:relative">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px">
+      <button class="ib" style="background:var(--card)" onclick="document.getElementById('rmodal').style.display='none'">✕ Close</button>
+      <button class="btn" style="background:linear-gradient(135deg,var(--mint),#a8e8cf);color:var(--ink)" onclick="downloadReceipt()">⬇️ Save Image</button>
+    </div>
+    <div id="receipt-area"></div>
+    <div style="text-align:center;margin-top:16px;padding-bottom:30px">
+      <a id="wa-text-btn" href="#" target="_blank" class="btn g" style="display:inline-block;text-decoration:none;width:100%">💬 Send Text Version via WhatsApp</a>
+    </div>
+  </div>
+</div>
+<script>
+const TODAY="2026-12-02";let V="dash";
+let calFilter = 'All';
+const T={dash:"🏠 Dashboard",orders:"📋 Orders",contact:"📞 To Contact",inv:"💰 Invoices & Payments",exp:"💸 Expenses",active:"Active orders",collect:"To collect",spent:"December spend",late:"Late",today:"📅 Upcoming orders",New:"New",Prog:"In progress",Ready:"Ready",Done:"Done",dep:"Deposit paid",paid:"Paid in full",unp:"Unpaid",del:"🚚 DELIVERY",pick:"🛍 PICKUP",bal:"Balance",total:"Total",pay:"💵 Take payment",close:"Close",delO:"🗑️ Delete Order",cr:"🎉 Ready – waiting",ct:"⏰ Tomorrow – remind",wa:"WhatsApp",nothing:"None",hint:"Who to WhatsApp today. Tap ✓ once contacted. 💌",pd:"Past the date",ds:"Due soon",ne:"➕ New expense",desc:"Description",amt:"Amount (RM)",cat:"Category",save:"Save 💾",Ingredients:"🥣 Ingredients",Packaging:"📦 Packaging",Fuel:"⛽ Delivery & fuel",Others:"✨ Others",menu:"🥟 Menu & Prices",rec:"📒 Recipe Cost",rn:"Recipe name",ry:"Yield (pieces)",ex:"Other cost (packaging/gas) RM",gr:"Grams",addl:"➕ Add ingredient",cpp:"Cost per piece",sgp:"Suggested price each",tomenu:"💾 Save to Menu",ig:"Ingredient prices",pkg:"Pack size (grams)",prp:"Pack price (RM)",newo:"➕ New order",nm:"Customer name",pn:"Phone (e.g. 6012...)",qty:"Qty",rcpt:"🧾 Send receipt on WhatsApp",catn:"🛍 Customer Catalogue",share:"💬 Share catalogue on WhatsApp",calc:"🧮 Cost & Pricing",ing:"Ingredients cost (RM)",pk:"Packaging (RM)",lab:"Labour / gas / other (RM)",tg:"Target margin (%)",sg:"Suggested price",tc:"Total cost",stock:"🥚 Ingredients & Stock",cal:"🗓 Pickup / Delivery Calendar",pl:"📊 Profit & Loss",price:"Price (RM)",cost:"Cost",margin:"Margin",min:"Minimum",low:"Running low",tdy:"Today",income:"Sales",profit:"Net profit",note:"🌸 Sample data only · Crusty Crush",ns:"Add New Raw Ingredient", u:"Unit (e.g. kg, pcs)", q:"Qty", all:"All", delFilter:"Delivery", pickFilter:"Pickup", completed:"Completed", viewRcpt:"📄 View Receipt",backup:"⚙️ Settings & Backup"};
+const t=k=>T[k];
+function getGreeting() { const h = new Date().getHours(); if (h < 12) return "Good morning Love 😘"; if (h < 15) return "Good afternoon Love 😘"; if (h < 19) return "Good evening Love 😘"; return "Good night Love 😘"; }
+
+// --- LOCAL STORAGE LOGIC ---
+let O, E, IG, R, M, S, done={};
+function saveData() { localStorage.setItem('cc_data', JSON.stringify({O,E,IG,R,M,S})); }
+function loadData() {
+  const d = localStorage.getItem('cc_data');
+  if(d) {
+    const p = JSON.parse(d);
+    O = p.O; E = p.E; IG = p.IG; R = p.R; M = p.M; S = p.S;
+  } else {
+    O=[{id:1015,n:"Sarah Aqilah",d:"2026-12-04",h:"10:00 am",it:"1× Cream Puff Vanilla Cream (Box of 25)",tot:49,pd:49,st:"Prog",ty:"del",ph:"60135185509",addr:"Igsinia Tower USJ 1"},{id:1016,n:"Amirul Hakim",d:"2026-12-02",h:"2:00 pm",it:"1× Chocolate Eclair (Box of 10), 1× Cream Puff (Box of 25)",tot:79,pd:30,st:"Ready",ty:"pick",ph:"60123456789",addr:"Pickup at USJ 21"},{id:1017,n:"Mei Ling",d:"2026-12-03",h:"11:30 am",it:"2× Portuguese Egg Tart (Box of 6)",tot:36,pd:36,st:"New",ty:"del",ph:"60198887766",addr:"Sunway Geo"},{id:1018,n:"Kavitha Raj",d:"2026-12-01",h:"3:00 pm",it:"3× Butter Croissant",tot:24,pd:10,st:"Prog",ty:"del",ph:"60112223334",addr:"SS15, Subang Jaya"},{id:1019,n:"Jason Lee",d:"2026-12-03",h:"1:00 pm",it:"1× Cream Puff Vanilla Cream (Box of 25)",tot:49,pd:49,st:"Ready",ty:"pick",ph:"60195556667",addr:"Pickup at USJ 21"},{id:1020,n:"Nurul Aina",d:"2026-12-04",h:"4:00 pm",it:"2× Cream Puff Chocolate (Box of 25)",tot:90,pd:45,st:"New",ty:"del",ph:"60177778888",addr:"USJ 9"}];
+    E=[{n:"Anchor Whipping Cream & Butter",a:145.50,c:"Ingredients",d:"1 Dec"},{n:"Cream Puff Packaging Boxes (50 pcs)",a:65.00,c:"Packaging",d:"1 Dec"},{n:"Petrol for USJ area deliveries",a:30.00,c:"Fuel",d:"29 Nov"}];
+    IG=[{n:"All-purpose flour",k:1000,p:4.5},{n:"Caster sugar",k:1000,p:3.8},{n:"Unsalted butter",k:250,p:11.2},{n:"Eggs (10 pcs)",k:600,p:6.5},{n:"Whipping cream",k:1000,p:25.0},{n:"Vanilla extract",k:100,p:12.0},{n:"Cocoa powder",k:250,p:8.0}];
+    R={n:"Vanilla Cream Puff",y:25,x:3.50,tg:60,l:[{i:0,g:150},{i:1,g:50},{i:2,g:100},{i:3,g:240},{i:4,g:300},{i:5,g:15}]};
+    M=[{e:"🥟",n:"Cream Puff Vanilla Cream (Box of 25)",u:"Box of 25",p:37,c:14},{e:"🍫",n:"Cream Puff Chocolate (Box of 25)",u:"Box of 25",p:39,c:15},{e:"🥚",n:"Portuguese Egg Tart",u:"Box of 6",p:18,c:7},{e:"🥐",n:"Butter Croissant",u:"Per piece",p:8,c:3},{e:"🍩",n:"Chocolate Eclair",u:"Box of 10",p:42,c:16}];
+    S=[{e:"🌾",n:"All-purpose flour",q:0,u:"kg",min:5},{e:"🍬",n:"Caster sugar",q:0,u:"kg",min:3},{e:"🥚",n:"Eggs",q:60,u:"pcs",min:30},{e:"🧈",n:"Unsalted butter",q:5,u:"blocks",min:3},{e:"🥛",n:"Whipping cream",q:1,u:"liters",min:4},{e:"🍫",n:"Cocoa powder",q:1,u:"pack",min:2}];
+    saveData();
+  }
+}
+loadData();
+
+const rm=x=>"RM"+x.toFixed(2),bal=o=>o.tot-o.pd,isLate=o=>o.d<TODAY&&o.st!="Done";
+const fd=d=>new Date(d+"T00:00").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const col={New:"--sky",Prog:"--bt",Ready:"--mint",Done:"--lav"};
+const stc=o=>`<span class="chip" style="background:var(${col[o.st]})">${t(o.st)}</span>`;
+function tags(o){return (isLate(o)?`<span class="chip" style="background:var(--pink)">● ${t("late")}</span>`:"")+stc(o)+`<span class="chip" style="background:var(--peach)">${bal(o)<=0?"✅ "+t("paid"):"💳 "+t("dep")}</span><span class="chip" style="background:var(--lav)">${t(o.ty)}</span>`}
+function oc(o){return `<div class="card" onclick="openO(${o.id})"><div class="row"><b>👤 ${o.n}</b><b>${rm(o.tot)}</b></div><div class="row mut"><span>CRC-${o.id} · ${fd(o.d)} ${o.h}</span>${bal(o)>0?`<span class="red">${t("bal")} ${rm(bal(o))}</span>`:""}</div><div class="mut">${o.it}</div>${tags(o)}</div>`}
+const NAV=[["dash","🏠"],["orders","📋"],["cal","🗓"],["contact","📞"],["inv","💰"],["menu","🥟"],["catn","🛍"],["stock","🥚"],["calc","🧮"],["rec","📒"],["exp","💸"],["pl","📊"],["backup","⚙️"]];
+function nav(){nv.innerHTML=`
+<div class="logo"><img src="icons/crusty-crush-logo.png" alt="Logo"><b>Crusty Crush</b><span class="mut" style="font-size:11px;letter-spacing:1px;margin-top:2px">HOMEMADE DESSERTS</span></div>
+`+NAV.map(([k,i])=>`<button class="nav ${V==k?"on":""}" onclick="go('${k}')"><i>${i}</i>${t(k)}${k=="contact"?`<span class="bd">${contacts().length}</span>`:k=="stock"&&S.some(x=>x.q<=x.min)?`<span class="bd">${S.filter(x=>x.q<=x.min).length}</span>`:""}</button>`).join("")+`<p class="mut" style="margin-top:20px;font-size:13px;text-align:center">${t("note")}</p>`}
+function contacts(){const a=O.filter(o=>o.st=="Ready"),b=O.filter(o=>o.d=="2026-12-03"&&o.st!="Done"&&o.st!="Ready");return[...a.map(o=>({o,g:"cr"})),...b.map(o=>({o,g:"ct"}))]}
+function go(k){V=k;dr.classList.remove("o");render()}
+function completeOrder(id){ const o = O.find(x => x.id == id); if(o) { o.st = 'Done'; saveData(); render(); } }
+
+function render(){ttl.textContent=t(V);nav();
+const act=O.filter(o=>o.st!="Done"),col2=O.reduce((s,o)=>s+bal(o),0),sp=E.reduce((s,e)=>s+e.a,0);let h="";
+if(V=="dash"){h=`<div class="hero" style="background:linear-gradient(135deg,var(--pink),var(--lav),var(--sky))"><h2>${getGreeting()}</h2><p>"Where every bite is a crush..." 🩷</p></div><div class="grid"><div class="stat" style="background:var(--sky)"><small>📋 ${t("active")}</small><b>${act.length}</b></div><div class="stat" style="background:var(--peach)"><small>💰 ${t("collect")}</small><b>${rm(col2)}</b></div><div class="stat" style="background:var(--mint)"><small>💸 ${t("spent")}</small><b>${rm(sp)}</b></div><div class="stat" style="background:var(--bt)"><small>🎉 ${t("cr")}</small><b>${contacts().length}</b></div></div><h3>${t("today")}</h3>`+[...act].sort((a,b)=>a.d.localeCompare(b.d)).slice(0,4).map(oc).join("")}
+if(V=="orders")h=`<div class="card"><b>${t("newo")}</b><input id="nN" placeholder="${t("nm")}" style="margin-top:8px"><input id="nP" type="tel" placeholder="${t("pn")}"><input id="nA" placeholder="Address / Note"><select id="nI">${M.map((x,i)=>`<option value="${i}">${x.e} ${x.n} · ${rm(x.p)}</option>`).join("")}</select><input id="nQ" type="number" min="1" value="1" placeholder="${t("qty")}"><input id="nD" type="date" value="${TODAY}"><select id="nY"><option value="pick">${t("pick")}</option><option value="del">${t("del")}</option></select><button class="btn" onclick="addO()">${t("save")}</button></div>`+O.map(oc).join("");
+if(V=="contact"){h=`<p class="mut">${t("hint")}</p>`;["cr","ct"].forEach(g=>{const l=contacts().filter(c=>c.g==g);h+=`<h3>${t(g)} (${l.length})</h3><div class="card">`+(l.length?l.map(({o})=>`<div class="row" style="padding:8px 0;${done[o.id]?"opacity:.4":""}"><div><b>${o.n}</b><div class="mut">${fd(o.d)}</div></div><div style="display:flex;gap:6px"><a class="btn g" style="text-decoration:none" target="_blank" href="https://wa.me/${o.ph}">💬 ${t("wa")}</a><button class="ib" onclick="done[${o.id}]=!done[${o.id}];render()">✓</button></div></div>`).join(""):`<span class="mut">${t("nothing")}</span>`)+`</div>`})}
+if(V=="inv"){const u=O.filter(o=>bal(o)>0),pl=u.filter(isLate).reduce((s,o)=>s+bal(o),0);h=`<div class="grid"><div class="stat" style="background:var(--peach)"><small>💰 ${t("collect")}</small><b>${rm(col2)}</b><small>${u.length} 🧾</small></div><div class="stat" style="background:var(--pink)"><small>⏰ ${t("pd")}</small><b class="red">${rm(pl)}</b><small>${u.filter(isLate).length} 😰</small></div></div>`+u.map(oc).join("")}
+if(V=="exp"){const cs=["Ingredients","Packaging","Fuel","Others"];h=`<div class="card"><input id="en1" placeholder="${t("desc")}"><input id="ea" type="number" step="0.01" placeholder="${t("amt")}"><select id="ec">${cs.map(c=>`<option value="${c}">${t(c)}</option>`).join("")}</select><button class="btn" onclick="addE()">${t("save")}</button></div><div class="card" style="background:linear-gradient(135deg,var(--pink),var(--peach))"><div class="row"><b>💸 ${t("spent")}</b><b class="red">${rm(sp)}</b></div>${cs.map(c=>`<span class="chip" style="background:var(--card)">${t(c)} ${rm(E.filter(e=>e.c==c).reduce((s,e)=>s+e.a,0))}</span>`).join("")}</div>`+E.map((e,i)=>`<div class="card"><div class="row"><b>${e.n}</b><div class="flex-row"><b class="red">${rm(e.a)}</b><button class="ib" style="color:var(--red);padding:4px 8px" onclick="delE(${i})">✕</button></div></div><div class="mut">${e.d} · ${t(e.c)}</div></div>`).join("")}
+if(V=="menu"){h=`<div class="card"><input id="mn" placeholder="${t("desc")}"><input id="mp" type="number" step="0.01" placeholder="${t("price")}"><input id="mc" type="number" step="0.01" placeholder="${t("cost")} (RM)"><button class="btn" onclick="addM()">${t("save")}</button></div>`+M.map((x,i)=>{const mg=Math.round((x.p-x.c)/x.p*100);return `<div class="card"><div class="row"><b>${x.e} ${x.n}</b><div class="flex-row"><b>${rm(x.p)}</b><button class="ib" style="color:var(--red);padding:4px 8px" onclick="delM(${i})">✕</button></div></div><div class="mut">${x.u}</div><span class="chip" style="background:var(--mint)">💵 ${t("cost")} ${rm(x.c)}</span><span class="chip" style="background:${mg<45?"var(--pink)":"var(--lav)"}">📈 ${t("margin")} ${mg}%</span></div>`}).join("")}
+if(V=="stock"){
+  h=`<div class="card"><b>${t("ns")}</b><div class="flex-row" style="margin-top:8px"><input id="sN" placeholder="Ingredient Name" style="margin:0; flex:2"><input id="sQ" type="number" placeholder="${t("q")}" style="margin:0; flex:1"></div><div class="flex-row" style="margin-top:8px"><input id="sU" placeholder="${t("u")}" style="margin:0; flex:1"><input id="sM" type="number" placeholder="Min Qty" style="margin:0; flex:1"></div><button class="btn" style="margin-top:10px;width:100%" onclick="addStock()">${t("save")}</button></div>`;
+  h += S.map((x,i)=>`<div class="card"><div class="row"><div><b>${x.e} ${x.n}</b><div class="mut">${t("min")} ${x.min} ${x.u}</div></div><div style="display:flex;gap:8px;align-items:center"><button class="ib" onclick="adj(${i},-1)">−</button><b class="${x.q<=x.min?"red":""}">${x.q} ${x.u}</b><button class="ib" onclick="adj(${i},1)">＋</button><button class="ib" style="color:var(--red);padding:4px 8px" onclick="delS(${i})">🗑️</button></div></div>${x.q<=x.min?`<span class="chip" style="background:var(--pink)">⚠️ ${t("low")}</span>`:""}</div>`).join("");
+}
+if(V=="cal"){
+  let fHTML = `<div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:14px"><button class="${calFilter=='All'?'on':''}" onclick="calFilter='All';render()">🗓 ${t("all")}</button><button class="${calFilter=='Del'?'on':''}" onclick="calFilter='Del';render()">🚚 ${t("delFilter")}</button><button class="${calFilter=='Pick'?'on':''}" onclick="calFilter='Pick';render()">🛍 ${t("pickFilter")}</button><button class="${calFilter=='Done'?'on':''}" onclick="calFilter='Done';render()">✅ ${t("completed")}</button></div>`;
+  let filtered = O.filter(o => { if(calFilter == 'Done') return o.st == 'Done'; if(o.st == 'Done' && calFilter != 'Done') return false; if(calFilter == 'Del') return o.ty == 'del'; if(calFilter == 'Pick') return o.ty == 'pick'; return true; });
+  const ds=[...new Set(filtered.map(o=>o.d))].sort();
+  h = fHTML;
+  if(filtered.length === 0) { h += `<div class="card" style="text-align:center;padding:40px 14px;border:2px dashed var(--line)"><span style="font-size:40px">🍃</span><br><span class="mut" style="font-weight:600">No orders in this category.</span></div>`; } 
+  else { h += ds.map(d => `<h3>${d==TODAY?"⭐ "+t("tdy")+" · ":""}${fd(d)}</h3>${filtered.filter(o=>o.d==d).sort((a,b)=>a.h.localeCompare(b.h)).map(o=>`<div class="card"><div class="row"><b>${o.h} · ${o.n}</b>${stc(o)}</div><div class="mut" style="margin-bottom:10px">${o.it}</div><div class="row"><span class="chip" style="background:var(--lav);margin:0">${t(o.ty)}</span>${o.st !== 'Done' ? `<button class="btn g" style="padding:6px 12px;font-size:13px;border-radius:10px" onclick="completeOrder('${o.id}')">✅ Done</button>` : `<span class="mut" style="font-size:12px;font-weight:700;color:var(--grn)">✨ Completed</span>`}</div></div>`).join('')}`).join(''); }
+}
+if(V=="catn"){const tx="🥟 Crusty Crush Homemade Desserts\n"+M.map(x=>`${x.e} ${x.n} (${x.u}) – ${rm(x.p)}`).join("\n")+"\n\n_Where every bite is a crush..._ 🩷";const cl=["pink","mint","peach","lav","sky","bt"];h=`<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-bottom:10px" target="_blank" href="https://wa.me/?text=${encodeURIComponent(tx)}">${t("share")}</a>`+M.map((x,i)=>`<div class="card" style="background:var(--${cl[i%6]})"><div class="row"><b>${x.e} ${x.n}</b><b>${rm(x.p)}</b></div><div class="mut">${x.u}</div></div>`).join("")}
+if(V=="rec"){
+  m.innerHTML=`<div class="card" style="background:linear-gradient(135deg,var(--pink),var(--lav))"><h3 style="margin-top:0">📝 Recipe Details</h3><label class="mut" style="font-size:12px;margin-left:4px;font-weight:700">${t("rn")}</label><input placeholder="e.g. Vanilla Cream Puff" value="${R.n}" oninput="R.n=this.value"><div class="grid" style="gap:8px;margin-bottom:8px"><div><label class="mut" style="font-size:12px;margin-left:4px;font-weight:700">${t("ry")}</label><input type="number" placeholder="e.g. 25" value="${R.y}" oninput="R.y=+this.value;rc()"></div><div><label class="mut" style="font-size:12px;margin-left:4px;font-weight:700">${t("ex")}</label><input type="number" placeholder="e.g. 3.50" value="${R.x||""}" oninput="R.x=+this.value;rc()"></div></div><label class="mut" style="font-size:12px;margin-left:4px;font-weight:700">${t("tg")}</label><input type="number" placeholder="e.g. 60" value="${R.tg}" oninput="R.tg=+this.value;rc()"></div>
+  <div class="card"><b>🥣 Add Ingredient to Recipe</b><div class="row" style="gap:8px;margin-top:8px"><select id="rI" style="margin:0;flex:2">${IG.map((x,i)=>`<option value="${i}">${x.n}</option>`).join("")}</select><input id="rG" type="number" placeholder="${t("gr")}" style="margin:0;flex:1"></div><button class="btn" style="margin-top:8px;width:100%" onclick="addL()">${t("addl")}</button></div><h3>📋 Current Ingredients</h3><div id="rL" style="margin-bottom:12px"></div><div id="rS" class="hero" style="background:linear-gradient(135deg,var(--bt),var(--mint));margin-bottom:12px"></div><button class="btn" style="width:100%;margin-bottom:24px" onclick="toMenu()">${t("tomenu")}</button><h3>💡 ${t("ig")}</h3><div class="card" style="margin-bottom:16px">${IG.map((x,i)=>`<div class="row mut" style="border-bottom:1px dashed var(--line);padding-bottom:8px;margin-bottom:8px"><span><b>${x.n}</b><br><small>${x.k}g pack</small></span><span style="text-align:right"><b>${rm(x.p)}</b><br><small>${rm(x.p/x.k*1000)}/kg</small></span></div>`).join("")}</div><div class="card" style="background:var(--sky)"><b>➕ ${t("ns")}</b><input id="iN" placeholder="${t("desc")} (e.g. Cream Cheese)" style="margin-top:8px"><div class="row" style="gap:8px"><input id="iK" type="number" placeholder="${t("pkg")} (e.g. 250)" style="margin:0;flex:1"><input id="iP" type="number" step="0.01" placeholder="${t("prp")} (e.g. 14.50)" style="margin:0;flex:1"></div><button class="btn" style="margin-top:8px;width:100%" onclick="addI()">${t("save")}</button></div>`;
+  rc(); return;
+}
+if(V=="calc"){
+  m.innerHTML=`<div class="card" style="background:linear-gradient(135deg,var(--sky),var(--lav))"><h3 style="margin-top:0">🧮 Cost Calculator</h3><label class="mut" style="font-size:12px;margin-left:4px;font-weight:700">🥣 ${t("ing")}</label><input id="cI" type="number" placeholder="0.00" oninput="calcR()"><label class="mut" style="font-size:12px;margin-left:4px;font-weight:700">📦 ${t("pk")}</label><input id="cP" type="number" placeholder="0.00" oninput="calcR()"><label class="mut" style="font-size:12px;margin-left:4px;font-weight:700">🔥 ${t("lab")}</label><input id="cL" type="number" placeholder="0.00" oninput="calcR()"><label class="mut" style="font-size:12px;margin-left:4px;font-weight:700">📈 ${t("tg")}</label><input id="cT" type="number" value="50" placeholder="50" oninput="calcR()"></div><div id="cR" class="hero" style="background:linear-gradient(135deg,var(--bt),var(--peach));margin:0;text-align:center;padding:24px 18px;"></div>`;
+  calcR(); return;
+}
+if(V=="backup"){
+  h=`<div class="card">
+    <h2 style="margin:4px 0 8px;font-family:Quicksand,sans-serif">📦 Backup & Restore</h2>
+    <p class="mut">Download a complete backup of your Crusty Crush data, or restore a backup file on this device.</p>
+    <button class="btn g" style="width:100%;margin:10px 0" onclick="downloadBackup()">⬇️ Download backup</button>
+    <button class="btn" style="width:100%;background:var(--card);border:1px solid var(--line)" onclick="document.getElementById('backupFile').click()">⬆️ Restore backup</button>
+    <input id="backupFile" type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(event)">
+    <div class="card" style="background:var(--bt);margin-top:16px;margin-bottom:0">
+      <b>☁️ Important reminder</b>
+      <p class="mut" style="margin:6px 0 0">Your data is saved in this browser on this device. Local Storage does not automatically sync to another phone. Save your backup file to Google Drive or another safe location, then restore it on your new phone.</p>
+    </div>
+    <p class="mut" style="font-size:12px;margin:12px 2px 0">Backup includes orders, expenses, ingredient prices, recipes, menu items and stock.</p>
+  </div>`;
+}
+if(V=="pl"){
+  const orderSales = O.reduce((s,o)=>s+o.tot,0); const baseSales = 2150; const totalInc = baseSales + orderSales; const pf = totalInc - sp; const marginPct = Math.min(100, Math.round((pf/totalInc)*100)) || 0; const spendPct = Math.min(100, Math.round((sp/totalInc)*100)) || 0;
+  const expCats = ["Ingredients", "Packaging", "Fuel", "Others"]; const expColors = {Ingredients: "var(--mint)", Packaging: "var(--peach)", Fuel: "var(--sky)", Others: "var(--lav)"}; const expIcons = {Ingredients: "🥣", Packaging: "📦", Fuel: "⛽", Others: "✨"};
+  h = `<div class="grid"><div class="stat" style="background:linear-gradient(135deg,var(--mint),#a8e8cf);box-shadow:var(--shadow)"><small>💰 ${t("income")}</small><b style="color:var(--ink)">${rm(totalInc)}</b><div class="mut" style="font-size:11px;margin-top:4px">Orders: ${rm(orderSales)}</div></div><div class="stat" style="background:linear-gradient(135deg,var(--pink),var(--peach));box-shadow:var(--shadow)"><small>💸 ${t("spent")}</small><b style="color:var(--ink)">${rm(sp)}</b><div class="mut" style="font-size:11px;margin-top:4px">${spendPct}% of sales</div></div></div><div class="hero" style="background:linear-gradient(135deg,var(--lav),var(--sky));box-shadow:var(--shadow)"><small style="font-weight:700;text-transform:uppercase;letter-spacing:1px;opacity:0.8">${pf>=0?"🎉":"😢"} ${t("profit")}</small><h2 class="${pf>=0?"grn":"red"}" style="font-size:38px;margin:4px 0 10px 0;text-shadow:1px 1px 2px rgba(255,255,255,0.3)">${rm(pf)}</h2><div style="height:12px;border-radius:99px;background:rgba(255,255,255,0.4);overflow:hidden;margin-bottom:8px;box-shadow:inset 0 2px 4px rgba(0,0,0,0.1)"><div style="width:${marginPct}%;height:100%;background:${pf>=0?"linear-gradient(90deg,#a8e8cf,#3fae8c)":"linear-gradient(90deg,#f5a3bd,#e57494)"};transition:width 1s ease"></div></div><div class="row mut" style="font-size:12px"><span>Margin: <b>${marginPct}%</b></span><span style="font-style:italic">${pf>=0?"You're doing amazing! 🌸":"Keep going, you got this! 💪"}</span></div></div><h3>📊 Expense Breakdown</h3><div class="card">${expCats.map(c=>{const amt = E.filter(e=>e.c==c).reduce((s,e)=>s+e.a,0); const pct = sp > 0 ? Math.round((amt/sp)*100) : 0; return `<div style="margin-bottom:12px"><div class="row mut" style="margin-bottom:4px;font-size:13px"><span><b>${expIcons[c]} ${c}</b></span><span><b>${rm(amt)}</b> (${pct}%)</span></div><div style="height:8px;border-radius:99px;background:var(--line);overflow:hidden"><div style="width:${pct}%;height:100%;background:${expColors[c]};border-radius:99px;transition:width 0.5s"></div></div></div>`;}).join("")}</div><div class="card" style="background:var(--bt);margin-top:16px;text-align:center"><p class="mut" style="margin:0;font-size:13px">💡 <i>Tip: Jaga margin untung anda supaya bisnes sentiasa mekar!</i> 🩷</p></div>`;
+}
+m.innerHTML=h}
+
+function downloadBackup(){
+  const backup = {
+    app: "Crusty Crush",
+    formatVersion: 1,
+    exportedAt: new Date().toISOString(),
+    data: { O, E, IG, R, M, S }
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "CrustyCrush_Backup_" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+}
+
+function restoreBackup(event){
+  const file = event.target.files && event.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    try{
+      const backup = JSON.parse(reader.result);
+      const data = backup && backup.data ? backup.data : backup;
+      const required = ["O","E","IG","R","M","S"];
+      if(!data || !required.every(k => Object.prototype.hasOwnProperty.call(data,k)) ||
+         !Array.isArray(data.O) || !Array.isArray(data.E) ||
+         !Array.isArray(data.IG) || !data.R ||
+         !Array.isArray(data.M) || !Array.isArray(data.S)){
+        throw new Error("Invalid backup file");
+      }
+      if(!confirm("Restore this backup? Your current data on this device will be replaced.")) return;
+      O=data.O; E=data.E; IG=data.IG; R=data.R; M=data.M; S=data.S;
+      saveData();
+      alert("Backup restored successfully! 🌸");
+      go("dash");
+    }catch(err){
+      alert("Unable to restore. Please select a valid Crusty Crush JSON backup file.");
+    }finally{
+      event.target.value="";
+    }
+  };
+  reader.onerror = function(){
+    alert("Could not read this backup file. Please try again.");
+    event.target.value="";
+  };
+  reader.readAsText(file);
+}
+
+function addM(){const n=mn.value.trim(),p=parseFloat(mp.value),c=parseFloat(mc.value)||0;if(!n||!p)return;M.unshift({e:"🥟",n,u:"",p,c});saveData();render()}
+function delM(i){if(confirm("Delete this menu item?")){M.splice(i,1);saveData();render();}}
+function addO(){const n=nN.value.trim();if(!n)return;const x=M[nI.value],q=Math.max(1,+nQ.value||1),dl=nY.value=="del";O.push({id:Math.max(0,...O.map(o=>o.id))+1,n,d:nD.value||TODAY,h:"10:00 am",it:`${q}× ${x.n}`,tot:q*x.p+(dl?12:0),pd:0,st:"New",ty:nY.value,ph:nP.value.replace(/\D/g,""),addr:nA.value.trim()||"Pickup/Delivery"});saveData();render()}
+function delO(id){if(confirm("Delete this order completely?")){O=O.filter(o=>o.id!=id);saveData();sh.className='';document.getElementById('rmodal').style.display='none';render();}}
+function calcR(){
+  const g=i=>parseFloat(document.getElementById(i).value)||0; const ing=g("cI"), pk=g("cP"), lab=g("cL"), tg=g("cT"); const tc = ing + pk + lab; const p = tc / (1 - Math.min(tg, 90)/100);
+  let breakdown = ''; if(tc > 0){ breakdown = `<div style="margin-top:12px; text-align:left; background:var(--card); border-radius:14px; padding:12px"><div class="row mut" style="font-size:12px;margin-bottom:4px"><span>🥣 Ingredients</span><span>${rm(ing)}</span></div><div class="row mut" style="font-size:12px;margin-bottom:4px"><span>📦 Packaging</span><span>${rm(pk)}</span></div><div class="row mut" style="font-size:12px"><span>🔥 Labour/Other</span><span>${rm(lab)}</span></div></div>`; }
+  cR.innerHTML = `<div class="row" style="margin-bottom:6px; justify-content:center; gap:10px;"><span class="mut" style="font-weight:600">${t("tc")}:</span> <b style="font-size:22px">${rm(tc)}</b></div>${breakdown}<div style="margin-top:20px"><small class="mut" style="font-weight:700;text-transform:uppercase;letter-spacing:1px">${t("sg")}</small><h1 style="margin:6px 0;font-size:42px;color:var(--grn);font-family:'Quicksand',sans-serif;text-shadow:1px 1px 2px rgba(255,255,255,0.3)">${rm(Math.ceil(p*2)/2)}</h1></div>`;
+}
+function lc(l){const x=IG[l.i];return l.g/x.k*x.p}
+function rc(){
+  const ing=R.l.reduce((s,l)=>s+lc(l),0),tc=ing+(R.x||0),y=Math.max(1,R.y||1),cp=tc/y,p=Math.ceil(cp/(1-Math.min(R.tg||0,90)/100)*10)/10;R.cp=cp;R.p=p;
+  rL.innerHTML=R.l.map((l,k)=>`<div class="card" style="padding:10px 14px;margin-bottom:6px;border-left:4px solid var(--ac)"><div class="row"><span><b>${IG[l.i].n}</b><br><small class="mut">${l.g}g</small></span><span style="text-align:right"><b>${rm(lc(l))}</b><br><button class="ib" style="color:var(--red);padding:4px 8px;margin-top:4px;border-radius:8px;font-size:12px" onclick="R.l.splice(${k},1);rc()">✕ Remove</button></span></div></div>`).join("");
+  if(R.l.length===0) rL.innerHTML = `<div class="mut" style="text-align:center;padding:10px;border:1px dashed var(--line);border-radius:14px">No ingredients added yet.</div>`;
+  rS.innerHTML=`<div class="row" style="margin-bottom:4px"><span class="mut">${t("tc")}:</span> <b>${rm(tc)}</b></div><div class="row" style="margin-bottom:4px"><span class="mut">${t("cpp")}:</span> <b>${rm(cp)}</b></div><hr style="border:0;border-top:1px dashed var(--mut);margin:10px 0;opacity:0.3"><div style="text-align:center"><small class="mut" style="font-weight:700;text-transform:uppercase;letter-spacing:1px">${t("sgp")}</small><h2 style="margin:4px 0;font-size:32px;color:var(--ink);font-family:'Quicksand',sans-serif">${rm(p)} 💰</h2></div>`;
+}
+function addL(){const g=parseFloat(rG.value);if(!g)return;R.l.push({i:+rI.value,g});rG.value='';rc();}
+function addI(){const n=iN.value.trim(),k=parseFloat(iK.value),p=parseFloat(iP.value);if(!n||!k||!p)return;IG.push({n,k,p});saveData();render()}
+function toMenu(){if(!R.n.trim()||!R.l.length)return;rc();M.unshift({e:"🥟",n:R.n.trim(),u:R.y+" pcs",p:R.p,c:+R.cp.toFixed(2)});R={n:"",y:25,x:0,tg:60,l:[]};saveData();go("menu")}
+function adj(i,d){S[i].q=Math.max(0,S[i].q+d);saveData();render()}
+function addE(){const n=en1.value.trim(),a=parseFloat(ea.value);if(!n||!a)return;E.unshift({n,a,c:ec.value,d:"2 Dec"});saveData();render()}
+function delE(i){if(confirm("Delete this expense?")){E.splice(i,1);saveData();render();}}
+function addStock(){const n=document.getElementById("sN").value.trim();const q=parseFloat(document.getElementById("sQ").value)||0;const u=document.getElementById("sU").value.trim()||"pcs";const m=parseFloat(document.getElementById("sM").value)||0;if(!n) return;S.push({e:"🥣",n,q,u,min:m});saveData();render();}
+function delS(i){if(confirm("Delete this ingredient?")){S.splice(i,1);saveData();render();}}
+
+function addToOrder(id) {
+  const o = O.find(x => x.id == id);
+  const mIdx = document.getElementById(`addI_${id}`).value;
+  const qty = parseInt(document.getElementById(`addQ_${id}`).value) || 1;
+  const item = M[mIdx];
+  if(!item) return;
+  const newItemStr = `${qty}× ${item.n}`;
+  if(o.it === "No items" || o.it === "") { o.it = newItemStr; } else { o.it += `, ${newItemStr}`; }
+  o.tot += (qty * item.p);
+  saveData(); render(); openO(id);
+}
+function clearOrder(id) {
+   if(!confirm("Clear all items in this order?")) return;
+   const o = O.find(x => x.id == id);
+   o.it = "No items";
+   o.tot = (o.ty === 'del' ? 12 : 0);
+   saveData(); render(); openO(id);
+}
+
+function openO(id){
+  const o=O.find(x=>x.id==id);sh.className="o";
+  sh.innerHTML=`<div class="row"><b style="font-size:18px">🧾 CRC-${o.id} · ${o.n}</b><button class="ib" onclick="sh.className=''">✕</button></div>${tags(o)}
+<div class="seg">${["New","Prog","Ready","Done"].map(s=>`<button class="${o.st==s?"on":""}" onclick="O.find(x=>x.id==${id}).st='${s}';saveData();render();openO(${id})">${t(s)}</button>`).join("")}</div>
+<p class="mut">${fd(o.d)} · ${o.h}<br>${o.it}</p>
+<div class="row"><span>${t("total")}</span><b>${rm(o.tot)}</b></div>
+<div class="row"><span>${t("bal")}</span><b class="${bal(o)>0?"red":"grn"}">${rm(bal(o))}</b></div>
+<div class="card" style="margin-top:12px; border:1px dashed var(--ac); background:var(--bg)"><b style="font-size:13px">✏️ Edit Order (Add Items)</b><div class="row" style="gap:6px; margin-top:8px"><select id="addI_${id}" style="margin:0; flex:2; font-size:13px; padding:8px">${M.map((m,i)=>`<option value="${i}">${m.e} ${m.n} · ${rm(m.p)}</option>`).join("")}</select><input id="addQ_${id}" type="number" value="1" min="1" style="margin:0; flex:1; padding:8px; width:50px"></div><div class="row" style="margin-top:8px"><button class="btn g" style="padding:8px; font-size:12px; flex:1" onclick="addToOrder(${id})">+ Add Item</button><button class="btn del" style="padding:8px; font-size:12px; flex:1" onclick="clearOrder(${id})">Clear Items</button></div></div>
+<button class="btn" style="width:100%;margin-top:12px;background:linear-gradient(135deg,var(--sky),var(--lav))" onclick="showReceipt(${id})">${t("viewRcpt")}</button>
+${bal(o)>0?`<button class="btn g" style="width:100%;margin-top:8px" onclick="O.find(x=>x.id==${id}).pd=${o.tot};saveData();render();openO(${id})">${t("pay")}</button>`:""}
+<button class="btn del" style="width:100%;margin-top:8px" onclick="delO(${id})">${t("delO")}</button>`
+}
+
+function showReceipt(id) {
+  const o = O.find(x => x.id == id);
+  if(!o) return;
+  const isPaid = bal(o) <= 0;
+  const delFee = o.ty === 'del' ? 12 : 0;
+  const subtotal = o.tot - delFee;
+  let itemsHtml = "";
+  let itemsArray = o.it.split(', ');
+  itemsArray.forEach(itemStr => {
+      let qty = "1", itemName = itemStr;
+      if(itemStr.includes('×')) { const parts = itemStr.split('×'); qty = parts[0].trim(); itemName = parts[1].trim(); }
+      let priceEach = 0; const matchMenu = M.find(m => itemName.includes(m.n)); if(matchMenu) priceEach = matchMenu.p;
+      let amount = priceEach * parseInt(qty);
+      itemsHtml += `<tr><td>${itemName}</td><td style="text-align:center">${qty}</td><td style="text-align:right">${rm(priceEach)}</td><td>${rm(amount)}</td></tr>`;
+  });
+  document.getElementById('receipt-area').innerHTML = `
+    <div class="rcpt-header"><div class="logo-circle"><img src="icons/crusty-crush-logo.png" alt="Logo"></div><h2>CRUSTY CRUSH HOMEMADE DESSERTS</h2><p>USJ 21, Subang Jaya</p><p>019-4501379 · crustycrush@yahoo.com</p><p>SSM: 202603298985 (003907940-A)</p></div><div class="rcpt-divider"></div>
+    <div class="rcpt-meta"><h1 class="rcpt-title">INVOICE</h1><div class="rcpt-meta-right">No. <b>CRC-${o.id}</b><br>Payment Date: 02 Dec 2026</div></div>
+    <div class="rcpt-info-grid"><div class="rcpt-info-box"><small>BILL TO</small><b>${o.n}</b><span>${o.ph.replace(/^60/, '0').replace(/(\d{2,3})(\d{3,4})(\d{4})/, '$1-$2$3')}</span><br><span>${o.addr}</span></div><div class="rcpt-info-box"><small>DELIVERY / PICKUP</small><b>${fd(o.d)}</b><span>${o.h}</span><br><span style="text-transform:capitalize">${t(o.ty)}</span></div></div>
+    <table class="rcpt-table"><thead><tr><th>ITEM</th><th style="text-align:center">QTY</th><th style="text-align:right">PRICE</th><th>AMOUNT</th></tr></thead><tbody>${itemsHtml}</tbody></table>
+    <div class="rcpt-totals"><div class="row"><span>Subtotal</span><span>${rm(subtotal)}</span></div>${delFee > 0 ? `<div class="row"><span>Delivery</span><span>${rm(delFee)}</span></div>` : ''}<div class="row total"><span>Total</span><span>${rm(o.tot)}</span></div><div class="row paid"><span>Amount paid (Transfer)</span><span>${rm(o.pd)}</span></div><div class="row balance"><span>BALANCE DUE</span><span>${rm(bal(o))}</span></div></div>
+    ${isPaid ? `<div class="rcpt-stamp">PAID</div>` : ''}
+    <div class="rcpt-footer"><div style="border-top:1px dashed #ccc; margin-bottom:16px; width:80%; margin-left:auto; margin-right:auto;"></div><p style="margin-bottom:12px; font-size:11px; text-align:left; width:85%; margin-left:auto; margin-right:auto;">Terms: No refunds for delays or issues caused by third-party delivery services.</p><p class="tagline">"Where every bite is a crush..." 🩷</p><p>Thank you for your support!</p></div>
+  `;
+  const waText = encodeURIComponent(`*CRUSTY CRUSH RECEIPT*\nInvoice: CRC-${o.id}\nTotal: ${rm(o.tot)}\nPaid: ${rm(o.pd)}\nBalance: ${rm(bal(o))}\n\nTerima kasih! 🩷`);
+  document.getElementById('wa-text-btn').href = `https://wa.me/${o.ph}?text=${waText}`;
+  document.getElementById('rmodal').style.display = 'block';
+  sh.className = '';
+}
+function downloadReceipt() {
+  const area = document.getElementById('receipt-area');
+  html2canvas(area, { scale: 2, backgroundColor: '#fffdfb' }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = 'CrustyCrush_Receipt.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+render();
+// PWA service worker registration (requires HTTPS hosting)
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => {
+      console.warn('PWA service worker registration failed:', err);
+    });
+  });
+}
+</script></body></html>
