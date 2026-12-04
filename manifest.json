@@ -1,8 +1,9 @@
+
 {
   "name": "Crusty Crush Homemade Desserts",
   "short_name": "Crusty Crush",
   "description": "Owner dashboard untuk Crusty Crush Homemade Desserts",
-  "start_url": "./",
+  "start_url": "./seller.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
