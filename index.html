@@ -160,6 +160,7 @@ input,select{width:100%;padding:11px;border-radius:14px;border:1.5px solid var(-
 <script>
 const TODAY="2026-12-02";let V="dash";
 let calFilter = 'All';
+let newOrderCart = []; // Troli untuk New Order
 const T={dash:"🏠 Dashboard",orders:"📋 Orders",contact:"📞 To Contact",inv:"💰 Invoices & Payments",exp:"💸 Expenses",active:"Active orders",collect:"To collect",spent:"December spend",late:"Late",today:"📅 Upcoming orders",New:"New",Prog:"In progress",Ready:"Ready",Done:"Done",dep:"Deposit paid",paid:"Paid in full",unp:"Unpaid",del:"🚚 DELIVERY",pick:"🛍 PICKUP",bal:"Balance",total:"Total",pay:"💵 Take payment",close:"Close",delO:"🗑️ Delete Order",cr:"🎉 Ready – waiting",ct:"⏰ Tomorrow – remind",wa:"WhatsApp",nothing:"None",hint:"Who to WhatsApp today. Tap ✓ once contacted. 💌",pd:"Past the date",ds:"Due soon",ne:"➕ New expense",desc:"Description",amt:"Amount (RM)",cat:"Category",save:"Save 💾",Ingredients:"🥣 Ingredients",Packaging:"📦 Packaging",Fuel:"⛽ Delivery & fuel",Others:"✨ Others",menu:"🥟 Menu & Prices",rec:"📒 Recipe Cost",rn:"Recipe name",ry:"Yield (pieces)",ex:"Other cost (packaging/gas) RM",gr:"Grams",addl:"➕ Add ingredient",cpp:"Cost per piece",sgp:"Suggested price each",tomenu:"💾 Save to Menu",ig:"Ingredient prices",pkg:"Pack size (grams)",prp:"Pack price (RM)",newo:"➕ New order",nm:"Customer name",pn:"Phone (e.g. 6012...)",qty:"Qty",rcpt:"🧾 Send receipt on WhatsApp",catn:"🛍 Customer Catalogue",share:"💬 Share catalogue on WhatsApp",calc:"🧮 Cost & Pricing",ing:"Ingredients cost (RM)",pk:"Packaging (RM)",lab:"Labour / gas / other (RM)",tg:"Target margin (%)",sg:"Suggested price",tc:"Total cost",stock:"🥚 Ingredients & Stock",cal:"🗓 Pickup / Delivery",pl:"📉 Profit & Loss",price:"Price (RM)",cost:"Cost",margin:"Margin",min:"Minimum",low:"Running low",tdy:"Today",income:"Sales",profit:"Net profit",note:"🌸 Crusty Crush Dashboard",ns:"Add New Raw Ingredient", u:"Unit (e.g. kg, pcs)", q:"Qty", all:"All", delFilter:"Delivery", pickFilter:"Pickup", completed:"Completed", viewRcpt:"📄 View Receipt",backup:"⚙️ Settings & Backup", bake:"🧁 Baking Calendar", moneyio:"📊 Money In & Out"};
 const t=k=>T[k];
 function getGreeting() { const h = new Date().getHours(); if (h < 12) return "Good morning Love 😘"; if (h < 15) return "Good afternoon Love 😘"; if (h < 19) return "Good evening Love 😘"; return "Good night Love 😘"; }
@@ -170,6 +171,22 @@ function waPhone(ph) {
   if(p.startsWith("1")) return "60" + p;       
   if(p.startsWith("60")) return p;             
   return p;
+}
+
+// Fungsi untuk group menu ikut kategori
+function getMenuOptions() {
+  const cats = [...new Set(M.map(x => x.cat || 'Others'))];
+  let html = '';
+  cats.forEach(c => {
+    html += `<optgroup label="📁 ${c}">`;
+    M.forEach((x, i) => {
+      if((x.cat || 'Others') === c) {
+        html += `<option value="${i}">${x.e} ${x.n} · ${rm(x.p)}</option>`;
+      }
+    });
+    html += `</optgroup>`;
+  });
+  return html;
 }
 
 // BUTANG BUNGA BOLEH DRAG
@@ -312,11 +329,19 @@ if(V=="orders"){
   <input id="nN" placeholder="${t("nm")}" style="margin-top:8px">
   <input id="nP" type="tel" placeholder="${t("pn")}">
   <input id="nA" placeholder="Address / Note">
-  <select id="nI">${M.map((x,i)=>`<option value="${i}">${x.e} ${x.n} · ${rm(x.p)}</option>`).join("")}</select>
-  <input id="nQ" type="number" min="1" value="1" placeholder="${t("qty")}">
+  
+  <div style="border:1px dashed var(--ac); padding:12px; border-radius:14px; margin-bottom:12px; background:var(--bg)">
+    <div class="mut" style="font-size:12px;font-weight:700;margin-bottom:8px;">🛒 Pilih Item:</div>
+    <div class="row" style="gap:6px; margin-bottom:10px;">
+      <select id="nI" style="margin:0; flex:2; font-size:14px; padding:8px">${getMenuOptions()}</select>
+      <input id="nQ" type="number" min="1" value="1" style="margin:0; width:60px; text-align:center; padding:8px">
+      <button class="btn g" style="padding:8px 12px; margin:0; border-radius:10px;" onclick="addCartItem()">➕</button>
+    </div>
+    <div id="cartList" style="font-size:13px;"></div>
+  </div>
+
   <input id="nD" type="date" value="${TODAY}">
   
-  <!-- DELIVERY TYPE & METHOD -->
   <select id="nY" onchange="document.getElementById('nDF').style.display=this.value=='del'?'block':'none'; document.getElementById('nDM').style.display=this.value=='del'?'block':'none'">
     <option value="pick">${t("pick")}</option>
     <option value="del">${t("del")}</option>
@@ -328,6 +353,7 @@ if(V=="orders"){
   <input id="nDF" type="number" step="0.01" min="0" placeholder="Delivery fee (RM)" value="12" style="display:none">
   
   <button class="btn" onclick="addO()">${t("save")}</button></div>`+O.map(oc).join("");
+  renderCart();
 }
 
 if(V=="contact"){
@@ -352,7 +378,7 @@ if(V=="exp"){
 }
 
 if(V=="menu"){
-  h=`<div class="card"><input id="mn" placeholder="${t("desc")}"><input id="mp" type="number" step="0.01" placeholder="${t("price")}"><input id="mc" type="number" step="0.01" placeholder="${t("cost")} (RM)"><button class="btn" onclick="addM()">${t("save")}</button></div>`+M.map((x,i)=>{const mg=Math.round((x.p-x.c)/x.p*100);return `<div class="card"><div class="row"><b>${x.e} ${x.n}</b><div class="flex-row"><b>${rm(x.p)}</b><button class="ib" style="color:var(--red);padding:4px 8px" onclick="delM(${i})">✕</button></div></div><div class="mut">${x.u}</div><span class="chip" style="background:var(--mint)">💵 ${t("cost")} ${rm(x.c)}</span><span class="chip" style="background:${mg<45?"var(--pink)":"var(--lav)"}">📈 ${t("margin")} ${mg}%</span></div>`}).join("")
+  h=`<div class="card"><input id="mn" placeholder="${t("desc")}"><input id="mp" type="number" step="0.01" placeholder="${t("price")}"><input id="mc" type="number" step="0.01" placeholder="${t("cost")} (RM)"><input id="mcat" placeholder="Category (e.g. Cakes, Savoury)"><button class="btn" onclick="addM()">${t("save")}</button></div>`+M.map((x,i)=>{const mg=Math.round((x.p-x.c)/x.p*100);return `<div class="card"><div class="row"><b>${x.e} ${x.n}</b><div class="flex-row"><b>${rm(x.p)}</b><button class="ib" style="color:var(--red);padding:4px 8px" onclick="delM(${i})">✕</button></div></div><div class="mut">${x.u}</div><div class="row" style="margin-top:8px"><span class="chip" style="background:var(--sky); margin:0">📁 ${x.cat || 'Others'}</span><span class="chip" style="background:var(--mint); margin:0">💵 ${t("cost")} ${rm(x.c)}</span><span class="chip" style="background:${mg<45?"var(--pink)":"var(--lav)"}; margin:0">📈 ${t("margin")} ${mg}%</span></div></div>`}).join("")
 }
 
 if(V=="stock"){
@@ -369,7 +395,6 @@ if(V=="cal"){
   else { h += ds.map(d => `<h3>${d==TODAY?"⭐ "+t("tdy")+" · ":""}${fd(d)}</h3>${filtered.filter(o=>o.d==d).sort((a,b)=>a.h.localeCompare(b.h)).map(o=>`<div class="card"><div class="row"><b>${o.h} · ${o.n}</b>${stc(o)}</div><div class="mut" style="margin-bottom:10px">${o.it}</div><div class="row"><span class="chip" style="background:var(--lav);margin:0">${tags(o)}</span>${o.st !== 'Done' ? `<button class="btn g" style="padding:6px 12px;font-size:13px;border-radius:10px" onclick="completeOrder('${o.id}')">✅ Done</button>` : `<span class="mut" style="font-size:12px;font-weight:700;color:var(--grn)">✨ Completed</span>`}</div></div>`).join('')}`).join(''); }
 }
 
-// BAKING CALENDAR (ENGLISH & ATTRACTIVE)
 if(V=="bake"){
   const activeOrders = O.filter(o => o.st !== 'Done');
   const dates = [...new Set(activeOrders.map(o => o.d))].sort();
@@ -465,25 +490,14 @@ if(V=="backup"){
   </div>`;
 }
 
-// MONEY IN & OUT (ENGLISH)
 if(V=="moneyio"){
   let transactions = [];
-  
-  O.forEach(o => {
-    if(o.pd > 0) {
-      transactions.push({ date: o.d, type: 'in', amount: o.pd, desc: `Order CRC-${o.id} (${o.n})` });
-    }
-  });
-
-  E.forEach(e => {
-    transactions.push({ date: e.d, type: 'out', amount: e.a, desc: e.n });
-  });
-
+  O.forEach(o => { if(o.pd > 0) transactions.push({ date: o.d, type: 'in', amount: o.pd, desc: `Order CRC-${o.id} (${o.n})` }); });
+  E.forEach(e => { transactions.push({ date: e.d, type: 'out', amount: e.a, desc: e.n }); });
   transactions.sort((a, b) => new Date(a.date) - new Date(b.date));
 
   let runningBalance = 0;
   let tableRows = "";
-  
   let grouped = {};
   transactions.forEach(t => {
     if(!grouped[t.date]) grouped[t.date] = { in: 0, out: 0, details: [] };
@@ -496,10 +510,8 @@ if(V=="moneyio"){
     let dailyIn = grouped[date].in;
     let dailyOut = grouped[date].out;
     runningBalance = runningBalance + dailyIn - dailyOut;
-    
     let displayDate = date;
     try { displayDate = new Date(date).toLocaleDateString('en-GB', {weekday:'short', day:'numeric', month:'short'}); } catch(e) {}
-
     tableRows += `<tr>
       <td style="padding:10px 4px; border-bottom:1px solid var(--line); font-size:13px;">${displayDate}</td>
       <td style="padding:10px 4px; border-bottom:1px solid var(--line); color:var(--grn); font-weight:bold; text-align:right;">${dailyIn > 0 ? rm(dailyIn) : '-'}</td>
@@ -508,9 +520,7 @@ if(V=="moneyio"){
     </tr>`;
   });
 
-  if(transactions.length === 0) {
-    tableRows = `<tr><td colspan="4" style="text-align:center; padding:20px;" class="mut">No transactions yet.</td></tr>`;
-  }
+  if(transactions.length === 0) tableRows = `<tr><td colspan="4" style="text-align:center; padding:20px;" class="mut">No transactions yet.</td></tr>`;
 
   h = `<div class="hero" style="background:linear-gradient(135deg,var(--mint),var(--sky))">
     <small style="font-weight:700;text-transform:uppercase">Total Balance (Running Balance)</small>
@@ -541,21 +551,11 @@ if(V=="pl"){
 m.innerHTML=h}
 
 function downloadBackup(){
-  const backup = {
-    app: "Crusty Crush",
-    formatVersion: 1,
-    exportedAt: new Date().toISOString(),
-    data: { O, E, IG, R, M, S }
-  };
+  const backup = { app: "Crusty Crush", formatVersion: 1, exportedAt: new Date().toISOString(), data: { O, E, IG, R, M, S } };
   const blob = new Blob([JSON.stringify(backup, null, 2)], {type:"application/json"});
   const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = "CrustyCrush_Backup_" + new Date().toISOString().slice(0,10) + ".json";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
+  const a = document.createElement("a"); a.href = url; a.download = "CrustyCrush_Backup_" + new Date().toISOString().slice(0,10) + ".json";
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
 }
 
 function restoreBackup(event){
@@ -575,40 +575,77 @@ function restoreBackup(event){
       }
       if(!confirm("Restore this backup? Your current data on this device will be replaced.")) return;
       O=data.O; E=data.E; IG=data.IG; R=data.R; M=data.M; S=data.S;
-      saveData();
-      alert("Backup restored successfully! 🌸");
-      go("dash");
-    }catch(err){
-      alert("Unable to restore. Please select a valid Crusty Crush JSON backup file.");
-    }finally{
-      event.target.value="";
-    }
+      saveData(); alert("Backup restored successfully! 🌸"); go("dash");
+    }catch(err){ alert("Unable to restore. Please select a valid Crusty Crush JSON backup file."); }finally{ event.target.value=""; }
   };
-  reader.onerror = function(){
-    alert("Could not read this backup file. Please try again.");
-    event.target.value="";
-  };
+  reader.onerror = function(){ alert("Could not read this backup file. Please try again."); event.target.value=""; };
   reader.readAsText(file);
 }
 
-function addM(){const n=mn.value.trim(),p=parseFloat(mp.value),c=parseFloat(mc.value)||0;if(!n||!p)return;M.unshift({e:"🥟",n,u:"",p,c});saveData();render()}
+function addM(){
+  const n=document.getElementById("mn").value.trim(), p=parseFloat(document.getElementById("mp").value), c=parseFloat(document.getElementById("mc").value)||0, cat=document.getElementById("mcat").value.trim()||"Others";
+  if(!n||!p)return;
+  M.unshift({e:"🥟", n, u:"", p, c, cat});
+  saveData(); render();
+}
 function delM(i){if(confirm("Delete this menu item?")){M.splice(i,1);saveData();render();}}
 
-// TAMBAH nDM UNTUK DELIVERY METHOD
+function addCartItem() {
+  const idx = document.getElementById('nI').value;
+  const qty = parseInt(document.getElementById('nQ').value) || 1;
+  const item = M[idx];
+  if(!item) return;
+  
+  let found = newOrderCart.find(x => x.name === item.n);
+  if(found) { found.qty += qty; } 
+  else { newOrderCart.push({ name: item.n, qty: qty, price: item.p }); }
+  
+  document.getElementById('nQ').value = 1;
+  renderCart();
+}
+function removeCartItem(index) { newOrderCart.splice(index, 1); renderCart(); }
+function renderCart() {
+  const el = document.getElementById('cartList');
+  if(!el) return;
+  if(newOrderCart.length === 0) { el.innerHTML = '<div class="mut" style="text-align:center;font-size:12px">Belum ada item.</div>'; return; }
+  let html = '', total = 0;
+  newOrderCart.forEach((it, i) => {
+    html += `<div class="row" style="border-bottom:1px solid var(--line);padding:6px 0;">
+      <span>${it.qty}× ${it.name}</span>
+      <div style="display:flex;gap:10px;align-items:center">
+        <b>${rm(it.qty * it.price)}</b>
+        <button class="ib" style="padding:2px 6px;color:var(--red);font-size:12px" onclick="removeCartItem(${i})">✕</button>
+      </div>
+    </div>`;
+    total += (it.qty * it.price);
+  });
+  html += `<div class="row" style="font-size:13px;font-weight:bold;margin-top:8px;color:var(--grn)"><span>Total Item:</span><span>${rm(total)}</span></div>`;
+  el.innerHTML = html;
+}
+
 function addO(){
-  const n=nN.value.trim();if(!n)return;
-  const x=M[nI.value],q=Math.max(1,+nQ.value||1),dl=nY.value=="del";
+  const n=document.getElementById("nN").value.trim();
+  if(!n) return;
+  if(newOrderCart.length === 0) { alert("Sila tambah sekurang-kurangnya 1 item!"); return; }
+  
+  const itStr = newOrderCart.map(x => `${x.qty}× ${x.name}`).join(', ');
+  const itemTotal = newOrderCart.reduce((sum, x) => sum + (x.qty * x.price), 0);
+
+  const dl=document.getElementById("nY").value=="del";
   const df=dl?(parseFloat(document.getElementById("nDF").value)||0):0;
   const dm=dl?document.getElementById("nDM").value:"";
+  
   O.push({
     id:Math.max(0,...O.map(o=>o.id))+1,
-    n,d:nD.value||TODAY,h:"10:00 am",
-    it:`${q}× ${x.n}`,tot:q*x.p+df,pd:0,
-    st:"New",ty:nY.value,ph:waPhone(nP.value),
-    addr:nA.value.trim()||"Pickup/Delivery",
+    n,d:document.getElementById("nD").value||TODAY,h:"10:00 am",
+    it:itStr,tot:itemTotal+df,pd:0,
+    st:"New",ty:document.getElementById("nY").value,ph:waPhone(document.getElementById("nP").value),
+    addr:document.getElementById("nA").value.trim()||"Pickup/Delivery",
     df,dm
   });
-  saveData();render()
+  
+  newOrderCart = [];
+  saveData(); render();
 }
 
 function delO(id){if(confirm("Delete this order completely?")){O=O.filter(o=>o.id!=id);saveData();sh.className='';document.getElementById('rmodal').style.display='none';render();}}
@@ -626,7 +663,7 @@ function rc(){
 }
 function addL(){const g=parseFloat(rG.value);if(!g)return;R.l.push({i:+rI.value,g});rG.value='';rc();}
 function addI(){const n=iN.value.trim(),k=parseFloat(iK.value),p=parseFloat(iP.value);if(!n||!k||!p)return;IG.push({n,k,p});saveData();render()}
-function toMenu(){if(!R.n.trim()||!R.l.length)return;rc();M.unshift({e:"🥟",n:R.n.trim(),u:R.y+" pcs",p:R.p,c:+R.cp.toFixed(2)});R={n:"",y:25,x:0,tg:60,l:[]};saveData();go("menu")}
+function toMenu(){if(!R.n.trim()||!R.l.length)return;rc();M.unshift({e:"🥟",n:R.n.trim(),u:R.y+" pcs",p:R.p,c:+R.cp.toFixed(2),cat:"Others"});R={n:"",y:25,x:0,tg:60,l:[]};saveData();go("menu")}
 function adj(i,d){S[i].q=Math.max(0,S[i].q+d);saveData();render()}
 
 function addE(){
@@ -647,11 +684,28 @@ function addToOrder(id) {
   const qty = parseInt(document.getElementById(`addQ_${id}`).value) || 1;
   const item = M[mIdx];
   if(!item) return;
-  const newItemStr = `${qty}× ${item.n}`;
-  if(o.it === "No items" || o.it === "") { o.it = newItemStr; } else { o.it += `, ${newItemStr}`; }
+
   o.tot += (qty * item.p);
+  let itemsArray = (o.it === "No items" || o.it === "") ? [] : o.it.split(', ');
+  let found = false;
+
+  for (let i = 0; i < itemsArray.length; i++) {
+    let parts = itemsArray[i].split('×');
+    if(parts.length === 2) {
+      let currentName = parts[1].trim();
+      if(currentName === item.n) {
+        let currentQty = parseInt(parts[0].trim()) || 1;
+        itemsArray[i] = `${currentQty + qty}× ${item.n}`;
+        found = true;
+        break;
+      }
+    }
+  }
+  if(!found) itemsArray.push(`${qty}× ${item.n}`);
+  o.it = itemsArray.join(', ');
   saveData(); render(); openO(id);
 }
+
 function clearOrder(id) {
    if(!confirm("Clear all items in this order?")) return;
    const o = O.find(x => x.id == id);
@@ -668,7 +722,6 @@ function editDF(id, val) {
   saveData(); render(); openO(id);
 }
 
-// TAMBAH DROPDOWN CAR/BIKE DALAM MODAL EDIT ORDER
 function openO(id){
   const o=O.find(x=>x.id==id);sh.className="o";
   sh.innerHTML=`<div class="row"><b style="font-size:18px">🧾 CRC-${o.id} · ${o.n}</b><button class="ib" onclick="sh.className=''">✕</button></div>${tags(o)}
@@ -676,7 +729,7 @@ function openO(id){
 <p class="mut">${fd(o.d)} · ${o.h}<br>${o.it}</p>
 <div class="row"><span>${t("total")}</span><b>${rm(o.tot)}</b></div>
 <div class="row"><span>${t("bal")}</span><b class="${bal(o)>0?"red":"grn"}">${rm(bal(o))}</b></div>
-<div class="card" style="margin-top:12px; border:1px dashed var(--ac); background:var(--bg)"><b style="font-size:13px">✏️ Edit Order (Add Items)</b><div class="row" style="gap:6px; margin-top:8px"><select id="addI_${id}" style="margin:0; flex:2; font-size:13px; padding:8px">${M.map((m,i)=>`<option value="${i}">${m.e} ${m.n} · ${rm(m.p)}</option>`).join("")}</select><input id="addQ_${id}" type="number" value="1" min="1" style="margin:0; flex:1; padding:8px; width:50px"></div><div class="row" style="margin-top:8px"><button class="btn g" style="padding:8px; font-size:12px; flex:1" onclick="addToOrder(${id})">+ Add Item</button><button class="btn del" style="padding:8px; font-size:12px; flex:1" onclick="clearOrder(${id})">Clear Items</button></div>
+<div class="card" style="margin-top:12px; border:1px dashed var(--ac); background:var(--bg)"><b style="font-size:13px">✏️ Edit Order (Add Items)</b><div class="row" style="gap:6px; margin-top:8px"><select id="addI_${id}" style="margin:0; flex:2; font-size:13px; padding:8px">${getMenuOptions()}</select><input id="addQ_${id}" type="number" value="1" min="1" style="margin:0; flex:1; padding:8px; width:50px"></div><div class="row" style="margin-top:8px"><button class="btn g" style="padding:8px; font-size:12px; flex:1" onclick="addToOrder(${id})">+ Add Item</button><button class="btn del" style="padding:8px; font-size:12px; flex:1" onclick="clearOrder(${id})">Clear Items</button></div>
 ${o.ty=='del'?`<div class="row" style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line); align-items:flex-start;">
   <div style="display:flex; flex-direction:column; gap:4px;">
     <label class="mut" style="font-size:13px;font-weight:700">🚚 Delivery fee (RM)</label>
@@ -700,9 +753,7 @@ function showReceipt(id) {
   const subtotal = o.tot - delFee;
   
   let delMethodText = "";
-  if(o.ty === 'del' && o.dm) {
-    delMethodText = o.dm === 'car' ? ' (Car)' : ' (Bike)';
-  }
+  if(o.ty === 'del' && o.dm) { delMethodText = o.dm === 'car' ? ' (Car)' : ' (Bike)'; }
   
   let itemsHtml = "";
   let itemsArray = o.it.split(', ');
@@ -746,9 +797,7 @@ async function startOwnerApp(session) {
     if(data && data.payload) {
       const p=data.payload; O=p.O||[]; E=p.E||[]; IG=p.IG||[]; R=p.R||{n:"",y:25,x:0,tg:60,l:[]}; M=p.M||[]; S=p.S||[];
       localStorage.setItem('cc_data',JSON.stringify(p));
-    } else {
-      loadData(); saveData();
-    }
+    } else { loadData(); saveData(); }
     nav(); render();
     const state=document.getElementById('cloudState'); if(state) state.textContent='☁️ Cloud connected';
   } catch(err) {
